@@ -1,8 +1,8 @@
 # Room measurement
 
-Measure real distances in a room from one photo, using [Apple Depth Pro](https://github.com/apple-aiml-research/ml-depth-pro) for metric depth.
+Estimate distances in a room from one photo, using [Apple Depth Pro](https://github.com/apple-aiml-research/ml-depth-pro) for metric depth.
 
-Upload a photo, click two points, and get the 3D distance between them in metres, centimetres, or feet and inches. Points can sit at different depths, for example from a doorframe to the far wall.
+Upload a photo, click two points, and get an estimate of the 3D distance between them in metres, centimetres, or feet and inches. Points can sit at different depths, for example from a doorframe to the far wall.
 
 ## Setup
 
@@ -18,9 +18,32 @@ The model takes a few seconds to load at startup; the header shows "Model ready"
 
 ## How it works
 
-```
-browser ──upload──▶ server.ts (Bun) ──JSON line──▶ worker/depth_worker.py (Depth Pro, persistent)
-        ◀─image.jpg + depth.f32──              ◀──JSON line── writes .runs/<id>/
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as You
+    participant B as Browser<br/>(public/app.ts)
+    participant S as Bun server<br/>(server.ts)
+    participant W as Python worker<br/>(worker/depth_worker.py)
+    participant R as Run folder<br/>(.runs/id/)
+
+    Note over S,W: On startup the server spawns the worker,<br/>which loads Depth Pro once (MPS, CUDA or CPU)
+    W-->>S: ready
+
+    U->>B: Drop a room photo
+    B->>S: POST /api/depth (multipart upload)
+    S->>W: JSON request line on stdin
+    Note over W: EXIF-rotate, cap at 1536 px,<br/>run Depth Pro
+    W->>R: Write image.jpg and depth.f32
+    W-->>S: JSON reply line (size, focal length, timing)
+    S-->>B: Run metadata
+    B->>S: GET image.jpg and depth.f32
+    S-->>B: Files from the run folder
+
+    loop Each measurement (no server call)
+        U->>B: Click two points
+        Note over B: Back-project to 3D<br/>and measure
+    end
 ```
 
 1. The worker loads Depth Pro once (Apple GPU via MPS, CUDA, or CPU) and handles one request per stdin line.
