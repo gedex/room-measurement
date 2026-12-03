@@ -1,0 +1,13 @@
+[project]
+name = "room-measurement-worker"
+version = "0.1.0"
+description = "Depth Pro inference worker for the room measurement demo."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "depth_pro @ git+https://github.com/apple-aiml-research/ml-depth-pro.git",
+    "numpy<2",
+    "pillow",
+]
+
+[tool.uv]
+package = false

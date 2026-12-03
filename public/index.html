@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Room measurement · Depth Pro</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Room measurement</h1>
+      <p class="tagline">Measure real distances from a single photo with Apple Depth Pro.</p>
+      <p id="model-status" class="model-status" role="status" aria-live="polite">Checking model…</p>
+    </header>
+
+    <main class="layout">
+      <section class="stage" aria-label="Photo">
+        <label id="dropzone" class="dropzone">
+          <input id="file-input" type="file" accept="image/*,.heic" />
+          <span class="dropzone__title">Drop a room photo here or choose a file</span>
+          <span class="dropzone__hint">JPEG, PNG or HEIC. Phone photos work best, since their EXIF data includes the focal length.</span>
+        </label>
+
+        <div id="viewer" class="viewer" hidden>
+          <canvas
+            id="canvas"
+            tabindex="0"
+            role="img"
+            aria-label="Room photo. Click two points to measure the distance between them. With the keyboard, move the cursor with arrow keys (Shift for bigger steps) and press Enter to place a point."
+          ></canvas>
+          <div id="readout" class="readout" aria-hidden="true"></div>
+        </div>
+
+        <p id="busy" class="busy" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="panel" aria-label="Measurements">
+        <div class="panel__group">
+          <button id="new-photo" type="button" class="button button--secondary" hidden>Use another photo</button>
+          <label class="toggle">
+            <input id="show-depth" type="checkbox" />
+            Show depth map
+          </label>
+          <label class="field">
+            Units
+            <select id="units">
+              <option value="m">Metres</option>
+              <option value="cm">Centimetres</option>
+              <option value="ft">Feet and inches</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="info" class="panel__group info" hidden></div>
+
+        <div class="panel__group">
+          <h2>Measurements</h2>
+          <p id="hint" class="hint">Upload a photo to start.</p>
+          <ol id="measurements" class="measurements"></ol>
+          <button id="clear" type="button" class="button button--secondary" hidden>Clear all</button>
+        </div>
+
+        <div id="calibration" class="panel__group" hidden>
+          <h2>Calibration</h2>
+          <p id="calibration-text" class="hint"></p>
+          <button id="reset-calibration" type="button" class="button button--secondary">Reset calibration</button>
+        </div>
+      </aside>
+    </main>
+
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>
